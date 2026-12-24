@@ -1,3 +1,5 @@
+-- this file rotates me around a certain point so that gifs of models for the loading screen can be loaded
+-- thanks claude
 if not SERVER then return end
  
 local center
