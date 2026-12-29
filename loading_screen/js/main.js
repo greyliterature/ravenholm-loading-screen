@@ -1,592 +1,525 @@
-// ignore
-var Config = {};
+"use sctrict";
+
+var isGmod = false;
+var isTest = false;
+var totalFiles = 50;
+var totalCalled = false;
+var percentage = 0;
 
 /**
- * Tips
+ * Gmod Called functions
  */
-Config.tips = [
-  "Aim head level with the magnum.",
-  "You can duel other players by typing \n!duel.",
-  "View your stats by typing !stats",
-  "Opt in to duel ratings by typing !optin",
-  `⠁⠄⢠⣴⣾⣿⠄⠄⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿\n⣷⣤⡀⠈⠉⠉⠄⠄⠈⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿\n⢻⣿⣿⣿⣶⣶⣶⣶⣶⣶⣤⠘⢿⣿⣿⣿⣿⣿⣿⣿\n⣿⠋⢀⡉⣿⣿⣿⣿⣿⣿⣿⣷⡄⠉⣉⡉⠉⠛⠻⢿\n⣿⣦⣤⣤⣿⠟⢿⣿⣿⣿⣿⣿⣿⡏⣩⣍⠙⣿⡇⢸\n⣿⣿⣿⣧⣛⢠⣤⡿⢿⣿⣿⣿⣿⣧⠻⠟⣰⡟⢀⣼\n⣿⣿⣿⣿⣿⣶⣿⣇⠰⣤⣿⣿⣿⣿⣷⣾⠏⢀⣾⣿\n⣿⣿⣿⣿⣿⣿⣿⣿⣾⣿⢿⣿⣿⣿⡿⠁⣠⣿⣿⣿\n⣿⣿⣿⣿⣿⣿⣿⣿⡟⢍⡲⢬⡿⠋⣠⣾⣿⣿⣿⣿\n⣿⣿⣿⣿⣿⣿⣿⣟⡉⠒⠻⠋⢡⣾⣿⣿⣿⣿⣿⣿\n⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣦⢌⠉⠻⣿⣿⣿⣿\n⣿⣿⣿⠛⠿⢿⣿⣿⣿⣿⣿⡗⢀⠮⣽⠄⢹⣿⣿⣿\n⣿⡿⠟⢉⣀⣤⣤⣉⣉⣉⠛⠛⠃⠛⣉⣠⣾⣿⣿⣿`,
-  "There is no arm damage on this server.",
-]
+function GameDetails(
+  servername,
+  serverurl,
+  mapname,
+  maxplayers,
+  steamid,
+  gamemode
+) {
+  debug("GameDetails called");
+  isGmod = true;
+  if (!isTest) {
+    loadAll();
+  }
+}
+
+function SetFilesTotal(total) {
+  debug("SetFilesTotal called total: " + total);
+  totalCalled = true;
+  totalFiles = total;
+}
+
+function SetFilesNeeded(needed) {
+  debug("SetFilesNeeded called needed: " + needed);
+  if (totalCalled) {
+    var sPercentage = 100 - Math.round((needed / totalFiles) * 100);
+    percentage = sPercentage;
+    setLoad(sPercentage);
+  }
+}
+
+function DownloadingFile(filename) {
+  filename = filename.replace("'", "").replace("?", "");
+  debug("DownloadingFile called '" + filename + "'");
+}
+
+var allow_increment = true;
+function SetStatusChanged(status) {
+  debug("SetStatusChanged called '" + status + "'");
+  if (status === "Workshop Complete") {
+    allow_increment = false;
+    setLoad(80);
+  } else if (status === "Client info sent!") {
+    allow_increment = false;
+    setLoad(95);
+  } else if (status === "Starting Lua...") {
+    setLoad(100);
+  } else {
+    if (allow_increment) {
+      percentage = percentage + 0.1;
+      setLoad(percentage);
+    }
+  }
+}
+
+/**
+ * External Functions
+ */
+function loadAll() {
+  $("main").fadeIn();
+}
+
+function setLoad(percentage) {
+  debug(percentage + "%");
+  var p = Math.max(0, Math.min(100, percentage));
+  $(".ring-fill").css("stroke-dashoffset", 131.95 * (1 - p / 100));
+}
+
+function debug(message) {
+  if (Config.enableDebug) {
+    console.log(message);
+  }
+}
+
 /**
  * Models
  */
-Config.models = [
-  // 357_new
+var currentModel = -1;
+var nextModel = -1;
+var nextReady = false;
+var waitingForNext = true; // the first model waits for its first sheet
+var nextRequested = false;
+var modelUid = 0;
 
-  [
-    { file: "spritesheet_357_new_1.png", frames: 7, offsetX: 0, offsetY: 0, scale: 1 },
-    { file: "spritesheet_357_new_2.png", frames: 7 },
-    { file: "spritesheet_357_new_3.png", frames: 7 },
-    { file: "spritesheet_357_new_4.png", frames: 7 },
-    { file: "spritesheet_357_new_5.png", frames: 7 },
-    { file: "spritesheet_357_new_6.png", frames: 7 },
-    { file: "spritesheet_357_new_7.png", frames: 7 },
-    { file: "spritesheet_357_new_8.png", frames: 7 },
-    { file: "spritesheet_357_new_9.png", frames: 7 },
-    { file: "spritesheet_357_new_10.png", frames: 7 },
-    { file: "spritesheet_357_new_11.png", frames: 7 },
-    { file: "spritesheet_357_new_12.png", frames: 7 },
-    { file: "spritesheet_357_new_13.png", frames: 7 },
-    { file: "spritesheet_357_new_14.png", frames: 7 },
-    { file: "spritesheet_357_new_15.png", frames: 7 },
-    { file: "spritesheet_357_new_16.png", frames: 7 },
-    { file: "spritesheet_357_new_17.png", frames: 7 },
-    { file: "spritesheet_357_new_18.png", frames: 7 },
-    { file: "spritesheet_357_new_19.png", frames: 7 },
-    { file: "spritesheet_357_new_20.png", frames: 7 },
-    { file: "spritesheet_357_new_21.png", frames: 7 },
-    { file: "spritesheet_357_new_22.png", frames: 7 },
-    { file: "spritesheet_357_new_23.png", frames: 7 },
-    { file: "spritesheet_357_new_24.png", frames: 7 },
-    { file: "spritesheet_357_new_25.png", frames: 7 },
-    { file: "spritesheet_357_new_26.png", frames: 7 },
-    { file: "spritesheet_357_new_27.png", frames: 7 },
-    { file: "spritesheet_357_new_28.png", frames: 7 },
-    { file: "spritesheet_357_new_29.png", frames: 7 },
-    { file: "spritesheet_357_new_30.png", frames: 7 },
-    { file: "spritesheet_357_new_31.png", frames: 7 },
-    { file: "spritesheet_357_new_32.png", frames: 7 },
-    { file: "spritesheet_357_new_33.png", frames: 7 },
-    { file: "spritesheet_357_new_34.png", frames: 7 },
-    { file: "spritesheet_357_new_35.png", frames: 7 },
-    { file: "spritesheet_357_new_36.png", frames: 7 },
-    { file: "spritesheet_357_new_37.png", frames: 7 },
-    { file: "spritesheet_357_new_38.png", frames: 7 },
-    { file: "spritesheet_357_new_39.png", frames: 7 },
-    { file: "spritesheet_357_new_40.png", frames: 7 },
-    { file: "spritesheet_357_new_41.png", frames: 7 },
-    { file: "spritesheet_357_new_42.png", frames: 7 },
-    { file: "spritesheet_357_new_43.png", frames: 7 },
-    { file: "spritesheet_357_new_44.png", frames: 7 },
-    { file: "spritesheet_357_new_45.png", frames: 7 },
-    { file: "spritesheet_357_new_46.png", frames: 7 },
-    { file: "spritesheet_357_new_47.png", frames: 7 },
-    { file: "spritesheet_357_new_48.png", frames: 7 },
-    { file: "spritesheet_357_new_49.png", frames: 7 },
-    { file: "spritesheet_357_new_50.png", frames: 7 },
-    { file: "spritesheet_357_new_51.png", frames: 7 },
-    { file: "spritesheet_357_new_52.png", frames: 3 }
-  ],
+function pickModel() {
+  var index;
+  do {
+    index = Math.floor(Math.random() * Config.models.length);
+  } while (Config.models.length > 1 && index === currentModel);
+  return index;
+}
 
-  // ammocrate_smg2
-  [
-    { file: "spritesheet_ammocrate_smg2_1.png", frames: 7, offsetX: 0, offsetY: 0, scale: 1 },
-    { file: "spritesheet_ammocrate_smg2_2.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_3.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_4.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_5.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_6.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_7.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_8.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_9.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_10.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_11.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_12.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_13.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_14.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_15.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_16.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_17.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_18.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_19.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_20.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_21.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_22.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_23.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_24.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_25.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_26.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_27.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_28.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_29.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_30.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_31.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_32.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_33.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_34.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_35.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_36.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_37.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_38.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_39.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_40.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_41.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_42.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_43.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_44.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_45.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_46.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_47.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_48.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_49.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_50.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_51.png", frames: 7 },
-    { file: "spritesheet_ammocrate_smg2_52.png", frames: 3 }
-  ],
+// numbers are pixels as measured at 1920x1080 and scale with the screen width;
+// strings like "5%" or "2vw" are used exactly as written
+function cssLen(v) {
+  if (v === undefined || v === null) return "0px";
+  return typeof v === "number" ? "calc(var(--u) * " + v + ")" : v;
+}
 
+// turn every entry into { parts: [...], offsetX, ... }
+function normalizeModels() {
+  var out = [];
+  for (var k = 0; k < Config.models.length; k++) {
+    var src = Config.models[k];
+    var parts = src instanceof Array ? src : [src];
+    var f = parts[0];
+    out.push({
+      parts: parts, offsetX: f.offsetX, offsetY: f.offsetY,
+      scale: f.scale, aspect: f.aspect, duration: f.duration, trim: f.trim
+    });
+  }
+  Config.models = out;
+}
 
-  // ar2
-  [
-    { file: "spritesheet_ar2_1.png", frames: 7, offsetX: -50, offsetY: -100, scale: 1 },
-    { file: "spritesheet_ar2_2.png", frames: 7 },
-    { file: "spritesheet_ar2_3.png", frames: 7 },
-    { file: "spritesheet_ar2_4.png", frames: 7 },
-    { file: "spritesheet_ar2_5.png", frames: 7 },
-    { file: "spritesheet_ar2_6.png", frames: 7 },
-    { file: "spritesheet_ar2_7.png", frames: 7 },
-    { file: "spritesheet_ar2_8.png", frames: 7 },
-    { file: "spritesheet_ar2_9.png", frames: 7 },
-    { file: "spritesheet_ar2_10.png", frames: 7 },
-    { file: "spritesheet_ar2_11.png", frames: 7 },
-    { file: "spritesheet_ar2_12.png", frames: 7 },
-    { file: "spritesheet_ar2_13.png", frames: 7 },
-    { file: "spritesheet_ar2_14.png", frames: 7 },
-    { file: "spritesheet_ar2_15.png", frames: 7 },
-    { file: "spritesheet_ar2_16.png", frames: 7 },
-    { file: "spritesheet_ar2_17.png", frames: 7 },
-    { file: "spritesheet_ar2_18.png", frames: 7 },
-    { file: "spritesheet_ar2_19.png", frames: 7 },
-    { file: "spritesheet_ar2_20.png", frames: 7 },
-    { file: "spritesheet_ar2_21.png", frames: 7 },
-    { file: "spritesheet_ar2_22.png", frames: 7 },
-    { file: "spritesheet_ar2_23.png", frames: 7 },
-    { file: "spritesheet_ar2_24.png", frames: 7 },
-    { file: "spritesheet_ar2_25.png", frames: 7 },
-    { file: "spritesheet_ar2_26.png", frames: 7 },
-    { file: "spritesheet_ar2_27.png", frames: 7 },
-    { file: "spritesheet_ar2_28.png", frames: 7 },
-    { file: "spritesheet_ar2_29.png", frames: 7 },
-    { file: "spritesheet_ar2_30.png", frames: 7 },
-    { file: "spritesheet_ar2_31.png", frames: 7 },
-    { file: "spritesheet_ar2_32.png", frames: 7 },
-    { file: "spritesheet_ar2_33.png", frames: 7 },
-    { file: "spritesheet_ar2_34.png", frames: 7 },
-    { file: "spritesheet_ar2_35.png", frames: 7 },
-    { file: "spritesheet_ar2_36.png", frames: 7 },
-    { file: "spritesheet_ar2_37.png", frames: 7 },
-    { file: "spritesheet_ar2_38.png", frames: 7 },
-    { file: "spritesheet_ar2_39.png", frames: 7 },
-    { file: "spritesheet_ar2_40.png", frames: 7 },
-    { file: "spritesheet_ar2_41.png", frames: 7 },
-    { file: "spritesheet_ar2_42.png", frames: 7 },
-    { file: "spritesheet_ar2_43.png", frames: 7 },
-    { file: "spritesheet_ar2_44.png", frames: 7 },
-    { file: "spritesheet_ar2_45.png", frames: 7 },
-    { file: "spritesheet_ar2_46.png", frames: 7 },
-    { file: "spritesheet_ar2_47.png", frames: 7 },
-    { file: "spritesheet_ar2_48.png", frames: 7 },
-    { file: "spritesheet_ar2_49.png", frames: 7 },
-    { file: "spritesheet_ar2_50.png", frames: 7 },
-    { file: "spritesheet_ar2_51.png", frames: 7 },
-    { file: "spritesheet_ar2_52.png", frames: 3 }
-  ],
+// frames actually played, time per frame, total time for one run of the sequence
+function modelTimes(m) {
+  var played = 0;
+  for (var i = 0; i < m.parts.length; i++) played += m.parts[i].frames;
+  played -= (m.trim === undefined ? 1 : m.trim); // default skips the final frame
+  var ft = m.duration ? m.duration / played : (Config.frameTime || 0.059);
+  return { played: played, ft: ft, total: played * ft };
+}
 
+// runs once per model: creates its layer and sheets, and keeps them
+function buildModel(m) {
+  m.t = modelTimes(m);
 
-  // crossbow
-  [
-    { file: "spritesheet_crossbow_1.png", frames: 7, offsetX: 0, offsetY: -90, scale: 1 },
-    { file: "spritesheet_crossbow_2.png", frames: 7 },
-    { file: "spritesheet_crossbow_3.png", frames: 7 },
-    { file: "spritesheet_crossbow_4.png", frames: 7 },
-    { file: "spritesheet_crossbow_5.png", frames: 7 },
-    { file: "spritesheet_crossbow_6.png", frames: 7 },
-    { file: "spritesheet_crossbow_7.png", frames: 7 },
-    { file: "spritesheet_crossbow_8.png", frames: 7 },
-    { file: "spritesheet_crossbow_9.png", frames: 7 },
-    { file: "spritesheet_crossbow_10.png", frames: 7 },
-    { file: "spritesheet_crossbow_11.png", frames: 7 },
-    { file: "spritesheet_crossbow_12.png", frames: 7 },
-    { file: "spritesheet_crossbow_13.png", frames: 7 },
-    { file: "spritesheet_crossbow_14.png", frames: 7 },
-    { file: "spritesheet_crossbow_15.png", frames: 7 },
-    { file: "spritesheet_crossbow_16.png", frames: 7 },
-    { file: "spritesheet_crossbow_17.png", frames: 7 },
-    { file: "spritesheet_crossbow_18.png", frames: 7 },
-    { file: "spritesheet_crossbow_19.png", frames: 7 },
-    { file: "spritesheet_crossbow_20.png", frames: 7 },
-    { file: "spritesheet_crossbow_21.png", frames: 7 },
-    { file: "spritesheet_crossbow_22.png", frames: 7 },
-    { file: "spritesheet_crossbow_23.png", frames: 7 },
-    { file: "spritesheet_crossbow_24.png", frames: 7 },
-    { file: "spritesheet_crossbow_25.png", frames: 7 },
-    { file: "spritesheet_crossbow_26.png", frames: 7 },
-    { file: "spritesheet_crossbow_27.png", frames: 7 },
-    { file: "spritesheet_crossbow_28.png", frames: 7 },
-    { file: "spritesheet_crossbow_29.png", frames: 7 },
-    { file: "spritesheet_crossbow_30.png", frames: 7 },
-    { file: "spritesheet_crossbow_31.png", frames: 7 },
-    { file: "spritesheet_crossbow_32.png", frames: 7 },
-    { file: "spritesheet_crossbow_33.png", frames: 7 },
-    { file: "spritesheet_crossbow_34.png", frames: 7 },
-    { file: "spritesheet_crossbow_35.png", frames: 7 },
-    { file: "spritesheet_crossbow_36.png", frames: 7 },
-    { file: "spritesheet_crossbow_37.png", frames: 7 },
-    { file: "spritesheet_crossbow_38.png", frames: 7 },
-    { file: "spritesheet_crossbow_39.png", frames: 7 },
-    { file: "spritesheet_crossbow_40.png", frames: 7 },
-    { file: "spritesheet_crossbow_41.png", frames: 7 },
-    { file: "spritesheet_crossbow_42.png", frames: 7 },
-    { file: "spritesheet_crossbow_43.png", frames: 7 },
-    { file: "spritesheet_crossbow_44.png", frames: 7 },
-    { file: "spritesheet_crossbow_45.png", frames: 7 },
-    { file: "spritesheet_crossbow_46.png", frames: 7 },
-    { file: "spritesheet_crossbow_47.png", frames: 7 },
-    { file: "spritesheet_crossbow_48.png", frames: 7 },
-    { file: "spritesheet_crossbow_49.png", frames: 7 },
-    { file: "spritesheet_crossbow_50.png", frames: 7 },
-    { file: "spritesheet_crossbow_51.png", frames: 7 },
-    { file: "spritesheet_crossbow_52.png", frames: 3 }
-  ],
+  // map every played frame to its sheet and to its position inside that sheet
+  m.partOf = [];
+  m.xOf = [];
+  for (var k = 0; k < m.parts.length; k++) {
+    var n = m.parts[k].frames;
+    for (var i = 0; i < n && m.partOf.length < m.t.played; i++) {
+      m.partOf.push(k);
+      m.xOf.push(n > 1 ? (i / (n - 1)) * 100 : 0);
+    }
+  }
+  m.ready = []; // m.ready[k] is true once sheet k is attached to the page
 
-  // crowbar
-  [
-    { file: "spritesheet_crowbar_1.png", frames: 7, offsetX: 0, offsetY: -100, scale: 0.75 },
-    { file: "spritesheet_crowbar_2.png", frames: 7 },
-    { file: "spritesheet_crowbar_3.png", frames: 7 },
-    { file: "spritesheet_crowbar_4.png", frames: 7 },
-    { file: "spritesheet_crowbar_5.png", frames: 7 },
-    { file: "spritesheet_crowbar_6.png", frames: 7 },
-    { file: "spritesheet_crowbar_7.png", frames: 7 },
-    { file: "spritesheet_crowbar_8.png", frames: 7 },
-    { file: "spritesheet_crowbar_9.png", frames: 7 },
-    { file: "spritesheet_crowbar_10.png", frames: 7 },
-    { file: "spritesheet_crowbar_11.png", frames: 7 },
-    { file: "spritesheet_crowbar_12.png", frames: 7 },
-    { file: "spritesheet_crowbar_13.png", frames: 7 },
-    { file: "spritesheet_crowbar_14.png", frames: 7 },
-    { file: "spritesheet_crowbar_15.png", frames: 7 },
-    { file: "spritesheet_crowbar_16.png", frames: 7 },
-    { file: "spritesheet_crowbar_17.png", frames: 7 },
-    { file: "spritesheet_crowbar_18.png", frames: 7 },
-    { file: "spritesheet_crowbar_19.png", frames: 7 },
-    { file: "spritesheet_crowbar_20.png", frames: 7 },
-    { file: "spritesheet_crowbar_21.png", frames: 7 },
-    { file: "spritesheet_crowbar_22.png", frames: 7 },
-    { file: "spritesheet_crowbar_23.png", frames: 7 },
-    { file: "spritesheet_crowbar_24.png", frames: 7 },
-    { file: "spritesheet_crowbar_25.png", frames: 7 },
-    { file: "spritesheet_crowbar_26.png", frames: 7 },
-    { file: "spritesheet_crowbar_27.png", frames: 7 },
-    { file: "spritesheet_crowbar_28.png", frames: 7 },
-    { file: "spritesheet_crowbar_29.png", frames: 7 },
-    { file: "spritesheet_crowbar_30.png", frames: 7 },
-    { file: "spritesheet_crowbar_31.png", frames: 7 },
-    { file: "spritesheet_crowbar_32.png", frames: 7 },
-    { file: "spritesheet_crowbar_33.png", frames: 7 },
-    { file: "spritesheet_crowbar_34.png", frames: 7 },
-    { file: "spritesheet_crowbar_35.png", frames: 7 },
-    { file: "spritesheet_crowbar_36.png", frames: 7 },
-    { file: "spritesheet_crowbar_37.png", frames: 7 },
-    { file: "spritesheet_crowbar_38.png", frames: 7 },
-    { file: "spritesheet_crowbar_39.png", frames: 7 },
-    { file: "spritesheet_crowbar_40.png", frames: 7 },
-    { file: "spritesheet_crowbar_41.png", frames: 7 },
-    { file: "spritesheet_crowbar_42.png", frames: 7 },
-    { file: "spritesheet_crowbar_43.png", frames: 7 },
-    { file: "spritesheet_crowbar_44.png", frames: 7 },
-    { file: "spritesheet_crowbar_45.png", frames: 7 },
-    { file: "spritesheet_crowbar_46.png", frames: 7 },
-    { file: "spritesheet_crowbar_47.png", frames: 7 },
-    { file: "spritesheet_crowbar_48.png", frames: 7 },
-    { file: "spritesheet_crowbar_49.png", frames: 7 },
-    { file: "spritesheet_crowbar_50.png", frames: 7 },
-    { file: "spritesheet_crowbar_51.png", frames: 7 },
-    { file: "spritesheet_crowbar_52.png", frames: 3 }
-  ],
+  var $layer = $('<div class="model-layer"></div>').css({
+    "height": "calc(var(--size) / " + (m.aspect || 10 / 9) + ")",
+    "opacity": 0.001 // faint, not 0, so the browser keeps its textures
+  });
+  $layer[0].style.setProperty("--scale", m.scale || 1);
 
+  var moveTo = "translate(" + cssLen(m.offsetX) + ", " + cssLen(m.offsetY) + ")";
+  m.$parts = [];
+  for (var j = 0; j < m.parts.length; j++) {
+    var $part = $('<div class="sprite"></div>').css({
+      "background-size": m.parts[j].frames * 100 + "% 100%",
+      "transform": moveTo
+    });
+    $part.appendTo($layer);
+    m.$parts.push($part);
+  }
+  // the first sheet is already downloaded
+  m.$parts[0].css("background-image", 'url("assets/gifs/' + m.parts[0].file + '")');
+  m.ready[0] = true;
 
-  // frag
-  [
-    { file: "spritesheet_frag_1.png", frames: 7, offsetX: -100, offsetY: -75, scale: 0.5 },
-    { file: "spritesheet_frag_2.png", frames: 7 },
-    { file: "spritesheet_frag_3.png", frames: 7 },
-    { file: "spritesheet_frag_4.png", frames: 7 },
-    { file: "spritesheet_frag_5.png", frames: 7 },
-    { file: "spritesheet_frag_6.png", frames: 7 },
-    { file: "spritesheet_frag_7.png", frames: 7 },
-    { file: "spritesheet_frag_8.png", frames: 7 },
-    { file: "spritesheet_frag_9.png", frames: 7 },
-    { file: "spritesheet_frag_10.png", frames: 7 },
-    { file: "spritesheet_frag_11.png", frames: 7 },
-    { file: "spritesheet_frag_12.png", frames: 7 },
-    { file: "spritesheet_frag_13.png", frames: 7 },
-    { file: "spritesheet_frag_14.png", frames: 7 },
-    { file: "spritesheet_frag_15.png", frames: 7 },
-    { file: "spritesheet_frag_16.png", frames: 7 },
-    { file: "spritesheet_frag_17.png", frames: 7 },
-    { file: "spritesheet_frag_18.png", frames: 7 },
-    { file: "spritesheet_frag_19.png", frames: 7 },
-    { file: "spritesheet_frag_20.png", frames: 7 },
-    { file: "spritesheet_frag_21.png", frames: 7 },
-    { file: "spritesheet_frag_22.png", frames: 7 },
-    { file: "spritesheet_frag_23.png", frames: 7 },
-    { file: "spritesheet_frag_24.png", frames: 7 },
-    { file: "spritesheet_frag_25.png", frames: 7 },
-    { file: "spritesheet_frag_26.png", frames: 7 },
-    { file: "spritesheet_frag_27.png", frames: 7 },
-    { file: "spritesheet_frag_28.png", frames: 7 },
-    { file: "spritesheet_frag_29.png", frames: 7 },
-    { file: "spritesheet_frag_30.png", frames: 7 },
-    { file: "spritesheet_frag_31.png", frames: 7 },
-    { file: "spritesheet_frag_32.png", frames: 7 },
-    { file: "spritesheet_frag_33.png", frames: 7 },
-    { file: "spritesheet_frag_34.png", frames: 7 },
-    { file: "spritesheet_frag_35.png", frames: 7 },
-    { file: "spritesheet_frag_36.png", frames: 7 },
-    { file: "spritesheet_frag_37.png", frames: 7 },
-    { file: "spritesheet_frag_38.png", frames: 7 },
-    { file: "spritesheet_frag_39.png", frames: 7 },
-    { file: "spritesheet_frag_40.png", frames: 7 },
-    { file: "spritesheet_frag_41.png", frames: 7 },
-    { file: "spritesheet_frag_42.png", frames: 7 },
-    { file: "spritesheet_frag_43.png", frames: 7 },
-    { file: "spritesheet_frag_44.png", frames: 7 },
-    { file: "spritesheet_frag_45.png", frames: 7 },
-    { file: "spritesheet_frag_46.png", frames: 7 },
-    { file: "spritesheet_frag_47.png", frames: 7 },
-    { file: "spritesheet_frag_48.png", frames: 7 },
-    { file: "spritesheet_frag_49.png", frames: 7 },
-    { file: "spritesheet_frag_50.png", frames: 7 },
-    { file: "spritesheet_frag_51.png", frames: 7 },
-    { file: "spritesheet_frag_52.png", frames: 3 }
-  ],
+  $layer.appendTo("main");
+  m.$layer = $layer;
+}
 
-  // gravgun
-  [
-    { file: "spritesheet_gravgun_1.png", frames: 7, offsetX: 0, offsetY: -100, scale: 1 },
-    { file: "spritesheet_gravgun_2.png", frames: 7 },
-    { file: "spritesheet_gravgun_3.png", frames: 7 },
-    { file: "spritesheet_gravgun_4.png", frames: 7 },
-    { file: "spritesheet_gravgun_5.png", frames: 7 },
-    { file: "spritesheet_gravgun_6.png", frames: 7 },
-    { file: "spritesheet_gravgun_7.png", frames: 7 },
-    { file: "spritesheet_gravgun_8.png", frames: 7 },
-    { file: "spritesheet_gravgun_9.png", frames: 7 },
-    { file: "spritesheet_gravgun_10.png", frames: 7 },
-    { file: "spritesheet_gravgun_11.png", frames: 7 },
-    { file: "spritesheet_gravgun_12.png", frames: 7 },
-    { file: "spritesheet_gravgun_13.png", frames: 7 },
-    { file: "spritesheet_gravgun_14.png", frames: 7 },
-    { file: "spritesheet_gravgun_15.png", frames: 7 },
-    { file: "spritesheet_gravgun_16.png", frames: 7 },
-    { file: "spritesheet_gravgun_17.png", frames: 7 },
-    { file: "spritesheet_gravgun_18.png", frames: 7 },
-    { file: "spritesheet_gravgun_19.png", frames: 7 },
-    { file: "spritesheet_gravgun_20.png", frames: 7 },
-    { file: "spritesheet_gravgun_21.png", frames: 7 },
-    { file: "spritesheet_gravgun_22.png", frames: 7 },
-    { file: "spritesheet_gravgun_23.png", frames: 7 },
-    { file: "spritesheet_gravgun_24.png", frames: 7 },
-    { file: "spritesheet_gravgun_25.png", frames: 7 },
-    { file: "spritesheet_gravgun_26.png", frames: 7 },
-    { file: "spritesheet_gravgun_27.png", frames: 7 },
-    { file: "spritesheet_gravgun_28.png", frames: 7 },
-    { file: "spritesheet_gravgun_29.png", frames: 7 },
-    { file: "spritesheet_gravgun_30.png", frames: 7 },
-    { file: "spritesheet_gravgun_31.png", frames: 7 },
-    { file: "spritesheet_gravgun_32.png", frames: 7 },
-    { file: "spritesheet_gravgun_33.png", frames: 7 },
-    { file: "spritesheet_gravgun_34.png", frames: 7 },
-    { file: "spritesheet_gravgun_35.png", frames: 7 },
-    { file: "spritesheet_gravgun_36.png", frames: 7 },
-    { file: "spritesheet_gravgun_37.png", frames: 7 },
-    { file: "spritesheet_gravgun_38.png", frames: 7 },
-    { file: "spritesheet_gravgun_39.png", frames: 7 },
-    { file: "spritesheet_gravgun_40.png", frames: 7 },
-    { file: "spritesheet_gravgun_41.png", frames: 7 },
-    { file: "spritesheet_gravgun_42.png", frames: 7 },
-    { file: "spritesheet_gravgun_43.png", frames: 7 },
-    { file: "spritesheet_gravgun_44.png", frames: 7 },
-    { file: "spritesheet_gravgun_45.png", frames: 7 },
-    { file: "spritesheet_gravgun_46.png", frames: 7 },
-    { file: "spritesheet_gravgun_47.png", frames: 7 },
-    { file: "spritesheet_gravgun_48.png", frames: 7 },
-    { file: "spritesheet_gravgun_49.png", frames: 7 },
-    { file: "spritesheet_gravgun_50.png", frames: 7 },
-    { file: "spritesheet_gravgun_51.png", frames: 7 },
-    { file: "spritesheet_gravgun_52.png", frames: 3 }
-  ],
+// ---------- frame player ----------
+// The frame shown is picked by a script instead of by CSS keyframes. CSS keeps
+// running on its own clock even when the page is lagging, so it can move into a
+// sheet before that sheet has been attached, and the model vanishes. This player
+// only ever shows a frame whose sheet is ready; if it isn't, the last frame
+// stays on screen until it is.
+var playback = null;
 
-  // physgun
-  [
-    { file: "spritesheet_physgun_1.png", frames: 7, offsetX: 0, offsetY: -100, scale: 1 },
-    { file: "spritesheet_physgun_2.png", frames: 7 },
-    { file: "spritesheet_physgun_3.png", frames: 7 },
-    { file: "spritesheet_physgun_4.png", frames: 7 },
-    { file: "spritesheet_physgun_5.png", frames: 7 },
-    { file: "spritesheet_physgun_6.png", frames: 7 },
-    { file: "spritesheet_physgun_7.png", frames: 7 },
-    { file: "spritesheet_physgun_8.png", frames: 7 },
-    { file: "spritesheet_physgun_9.png", frames: 7 },
-    { file: "spritesheet_physgun_10.png", frames: 7 },
-    { file: "spritesheet_physgun_11.png", frames: 7 },
-    { file: "spritesheet_physgun_12.png", frames: 7 },
-    { file: "spritesheet_physgun_13.png", frames: 7 },
-    { file: "spritesheet_physgun_14.png", frames: 7 },
-    { file: "spritesheet_physgun_15.png", frames: 7 },
-    { file: "spritesheet_physgun_16.png", frames: 7 },
-    { file: "spritesheet_physgun_17.png", frames: 7 },
-    { file: "spritesheet_physgun_18.png", frames: 7 },
-    { file: "spritesheet_physgun_19.png", frames: 7 },
-    { file: "spritesheet_physgun_20.png", frames: 7 },
-    { file: "spritesheet_physgun_21.png", frames: 7 },
-    { file: "spritesheet_physgun_22.png", frames: 7 },
-    { file: "spritesheet_physgun_23.png", frames: 7 },
-    { file: "spritesheet_physgun_24.png", frames: 7 },
-    { file: "spritesheet_physgun_25.png", frames: 7 },
-    { file: "spritesheet_physgun_26.png", frames: 7 },
-    { file: "spritesheet_physgun_27.png", frames: 7 },
-    { file: "spritesheet_physgun_28.png", frames: 7 },
-    { file: "spritesheet_physgun_29.png", frames: 7 },
-    { file: "spritesheet_physgun_30.png", frames: 7 },
-    { file: "spritesheet_physgun_31.png", frames: 7 },
-    { file: "spritesheet_physgun_32.png", frames: 7 },
-    { file: "spritesheet_physgun_33.png", frames: 7 },
-    { file: "spritesheet_physgun_34.png", frames: 7 },
-    { file: "spritesheet_physgun_35.png", frames: 7 },
-    { file: "spritesheet_physgun_36.png", frames: 7 },
-    { file: "spritesheet_physgun_37.png", frames: 7 },
-    { file: "spritesheet_physgun_38.png", frames: 7 },
-    { file: "spritesheet_physgun_39.png", frames: 7 },
-    { file: "spritesheet_physgun_40.png", frames: 7 },
-    { file: "spritesheet_physgun_41.png", frames: 7 },
-    { file: "spritesheet_physgun_42.png", frames: 7 },
-    { file: "spritesheet_physgun_43.png", frames: 7 },
-    { file: "spritesheet_physgun_44.png", frames: 7 },
-    { file: "spritesheet_physgun_45.png", frames: 7 },
-    { file: "spritesheet_physgun_46.png", frames: 7 },
-    { file: "spritesheet_physgun_47.png", frames: 7 },
-    { file: "spritesheet_physgun_48.png", frames: 7 },
-    { file: "spritesheet_physgun_49.png", frames: 7 },
-    { file: "spritesheet_physgun_50.png", frames: 7 },
-    { file: "spritesheet_physgun_51.png", frames: 7 },
-    { file: "spritesheet_physgun_52.png", frames: 3 }
-  ],
+function nowMs() {
+  return window.performance && performance.now ? performance.now() : Date.now();
+}
 
-  // pistol
-  [
-    { file: "spritesheet_pistol_1.png", frames: 7, offsetX: 0, offsetY: 0, scale: 0.75 },
-    { file: "spritesheet_pistol_2.png", frames: 7 },
-    { file: "spritesheet_pistol_3.png", frames: 7 },
-    { file: "spritesheet_pistol_4.png", frames: 7 },
-    { file: "spritesheet_pistol_5.png", frames: 7 },
-    { file: "spritesheet_pistol_6.png", frames: 7 },
-    { file: "spritesheet_pistol_7.png", frames: 7 },
-    { file: "spritesheet_pistol_8.png", frames: 7 },
-    { file: "spritesheet_pistol_9.png", frames: 7 },
-    { file: "spritesheet_pistol_10.png", frames: 7 },
-    { file: "spritesheet_pistol_11.png", frames: 7 },
-    { file: "spritesheet_pistol_12.png", frames: 7 },
-    { file: "spritesheet_pistol_13.png", frames: 7 },
-    { file: "spritesheet_pistol_14.png", frames: 7 },
-    { file: "spritesheet_pistol_15.png", frames: 7 },
-    { file: "spritesheet_pistol_16.png", frames: 7 },
-    { file: "spritesheet_pistol_17.png", frames: 7 },
-    { file: "spritesheet_pistol_18.png", frames: 7 },
-    { file: "spritesheet_pistol_19.png", frames: 7 },
-    { file: "spritesheet_pistol_20.png", frames: 7 },
-    { file: "spritesheet_pistol_21.png", frames: 7 },
-    { file: "spritesheet_pistol_22.png", frames: 7 },
-    { file: "spritesheet_pistol_23.png", frames: 7 },
-    { file: "spritesheet_pistol_24.png", frames: 7 },
-    { file: "spritesheet_pistol_25.png", frames: 7 },
-    { file: "spritesheet_pistol_26.png", frames: 7 },
-    { file: "spritesheet_pistol_27.png", frames: 7 },
-    { file: "spritesheet_pistol_28.png", frames: 7 },
-    { file: "spritesheet_pistol_29.png", frames: 7 },
-    { file: "spritesheet_pistol_30.png", frames: 7 },
-    { file: "spritesheet_pistol_31.png", frames: 7 },
-    { file: "spritesheet_pistol_32.png", frames: 7 },
-    { file: "spritesheet_pistol_33.png", frames: 7 },
-    { file: "spritesheet_pistol_34.png", frames: 7 },
-    { file: "spritesheet_pistol_35.png", frames: 7 },
-    { file: "spritesheet_pistol_36.png", frames: 7 },
-    { file: "spritesheet_pistol_37.png", frames: 7 },
-    { file: "spritesheet_pistol_38.png", frames: 7 },
-    { file: "spritesheet_pistol_39.png", frames: 7 },
-    { file: "spritesheet_pistol_40.png", frames: 7 },
-    { file: "spritesheet_pistol_41.png", frames: 7 },
-    { file: "spritesheet_pistol_42.png", frames: 7 },
-    { file: "spritesheet_pistol_43.png", frames: 7 },
-    { file: "spritesheet_pistol_44.png", frames: 7 },
-    { file: "spritesheet_pistol_45.png", frames: 7 },
-    { file: "spritesheet_pistol_46.png", frames: 7 },
-    { file: "spritesheet_pistol_47.png", frames: 7 },
-    { file: "spritesheet_pistol_48.png", frames: 7 },
-    { file: "spritesheet_pistol_49.png", frames: 7 },
-    { file: "spritesheet_pistol_50.png", frames: 7 },
-    { file: "spritesheet_pistol_51.png", frames: 7 },
-    { file: "spritesheet_pistol_52.png", frames: 3 }
-  ],
+function nextTick(fn) {
+  if (window.requestAnimationFrame) window.requestAnimationFrame(fn);
+  else setTimeout(fn, 16);
+}
 
+function stopPlayback() {
+  if (!playback) return;
+  playback.alive = false;
+  var m = playback.m;
+  for (var k = 0; k < m.$parts.length; k++) m.$parts[k].removeClass("on");
+  playback = null;
+}
 
-  // shotgun
-  [
-    { file: "spritesheet_shotgun_1.png", frames: 7, offsetX: 0, offsetY: -125, scale: 1 },
-    { file: "spritesheet_shotgun_2.png", frames: 7 },
-    { file: "spritesheet_shotgun_3.png", frames: 7 },
-    { file: "spritesheet_shotgun_4.png", frames: 7 },
-    { file: "spritesheet_shotgun_5.png", frames: 7 },
-    { file: "spritesheet_shotgun_6.png", frames: 7 },
-    { file: "spritesheet_shotgun_7.png", frames: 7 },
-    { file: "spritesheet_shotgun_8.png", frames: 7 },
-    { file: "spritesheet_shotgun_9.png", frames: 7 },
-    { file: "spritesheet_shotgun_10.png", frames: 7 },
-    { file: "spritesheet_shotgun_11.png", frames: 7 },
-    { file: "spritesheet_shotgun_12.png", frames: 7 },
-    { file: "spritesheet_shotgun_13.png", frames: 7 },
-    { file: "spritesheet_shotgun_14.png", frames: 7 },
-    { file: "spritesheet_shotgun_15.png", frames: 7 },
-    { file: "spritesheet_shotgun_16.png", frames: 7 },
-    { file: "spritesheet_shotgun_17.png", frames: 7 },
-    { file: "spritesheet_shotgun_18.png", frames: 7 },
-    { file: "spritesheet_shotgun_19.png", frames: 7 },
-    { file: "spritesheet_shotgun_20.png", frames: 7 },
-    { file: "spritesheet_shotgun_21.png", frames: 7 },
-    { file: "spritesheet_shotgun_22.png", frames: 7 },
-    { file: "spritesheet_shotgun_23.png", frames: 7 },
-    { file: "spritesheet_shotgun_24.png", frames: 7 },
-    { file: "spritesheet_shotgun_25.png", frames: 7 },
-    { file: "spritesheet_shotgun_26.png", frames: 7 },
-    { file: "spritesheet_shotgun_27.png", frames: 7 },
-    { file: "spritesheet_shotgun_28.png", frames: 7 },
-    { file: "spritesheet_shotgun_29.png", frames: 7 },
-    { file: "spritesheet_shotgun_30.png", frames: 7 },
-    { file: "spritesheet_shotgun_31.png", frames: 7 },
-    { file: "spritesheet_shotgun_32.png", frames: 7 },
-    { file: "spritesheet_shotgun_33.png", frames: 7 },
-    { file: "spritesheet_shotgun_34.png", frames: 7 },
-    { file: "spritesheet_shotgun_35.png", frames: 7 },
-    { file: "spritesheet_shotgun_36.png", frames: 7 },
-    { file: "spritesheet_shotgun_37.png", frames: 7 },
-    { file: "spritesheet_shotgun_38.png", frames: 7 },
-    { file: "spritesheet_shotgun_39.png", frames: 7 },
-    { file: "spritesheet_shotgun_40.png", frames: 7 },
-    { file: "spritesheet_shotgun_41.png", frames: 7 },
-    { file: "spritesheet_shotgun_42.png", frames: 7 },
-    { file: "spritesheet_shotgun_43.png", frames: 7 },
-    { file: "spritesheet_shotgun_44.png", frames: 7 },
-    { file: "spritesheet_shotgun_45.png", frames: 7 },
-    { file: "spritesheet_shotgun_46.png", frames: 7 },
-    { file: "spritesheet_shotgun_47.png", frames: 7 },
-    { file: "spritesheet_shotgun_48.png", frames: 7 },
-    { file: "spritesheet_shotgun_49.png", frames: 7 },
-    { file: "spritesheet_shotgun_50.png", frames: 7 },
-    { file: "spritesheet_shotgun_51.png", frames: 7 },
-    { file: "spritesheet_shotgun_52.png", frames: 3 }
-  ],
+function startPlayback(m) {
+  stopPlayback();
+  var pb = { m: m, alive: true };
+  playback = pb;
 
-];
+  var t0 = nowMs();
+  var frameMs = m.t.ft * 1000;
+  var loopMs = m.t.total * 1000;
+  var shown = -1, active = -1, holding = -1;
 
-Config.frameTime = 0.059
-Config.modelLoops = 0
-Config.fadeTime = 0.2
+  function tick() {
+    if (!pb.alive) return;
+    var f = Math.floor(((nowMs() - t0) % loopMs) / frameMs);
+    if (f >= m.t.played) f = m.t.played - 1;
+    if (f !== shown) {
+      var k = m.partOf[f];
+      if (m.ready[k]) {
+        if (k !== active) {
+          if (active >= 0) m.$parts[active].removeClass("on");
+          m.$parts[k].addClass("on");
+          active = k;
+        }
+        m.$parts[k][0].style.backgroundPosition = m.xOf[f] + "% 0%";
+        shown = f;
+        m.shownFrame = f;
+        holding = -1;
+      } else if (holding !== k) {
+        holding = k;
+        debug("sheet " + (k + 1) + " is not ready yet, holding the last frame");
+      }
+    }
+    nextTick(tick);
+  }
+  tick();
+}
 
-Config.preloadAhead = 1;
+// ---------- quiet-window job queue ----------
+// Heavy main-thread work (building a model, attaching a sheet) waits for a quiet
+// window so it never lands in the middle of a fade. Work for the model that is
+// currently on screen is never held back, because it is needed on time.
+var jobs = [];
+var jobTimer = null;
+var quiet = true; // true while nothing visible is fading
+var quietOnTimer = null;
+var quietOffTimer = null;
 
-Config.jobGap = 100; // ms pause between heavy jobs (higher = gentler, slower to finish)
+function currentModelObj() {
+  return currentModel >= 0 ? Config.models[currentModel] : null;
+}
+
+function jobGap() {
+  return Config.jobGap === undefined ? 100 : Config.jobGap;
+}
+
+function queueJob(m, fn) {
+  jobs.push({ m: m, fn: fn });
+  runJobs();
+}
+
+// runs one job at a time, with a pause between them
+function runJobs() {
+  if (jobTimer) return;
+  var cur = currentModelObj();
+  var pick = -1;
+  for (var i = 0; i < jobs.length; i++) {
+    if (quiet || jobs[i].m === cur) { pick = i; break; }
+  }
+  if (pick < 0) return;
+  var job = jobs.splice(pick, 1)[0];
+  jobTimer = setTimeout(function () {
+    jobTimer = null;
+    if (!(quiet || job.m === currentModelObj())) { // the window closed meanwhile
+      jobs.unshift(job);
+      return;
+    }
+    job.fn();
+    runJobs();
+  }, jobGap());
+}
+
+// ---------- downloading (network only, no DOM work) ----------
+function downloadFirst(m, cb) {
+  if (m.firstImg) { cb(); return; }
+  var first = m.parts[0];
+  var url = "assets/gifs/" + first.file;
+  var img = new Image();
+  img.onload = function () {
+    m.firstImg = img; // keep the reference so the browser doesn't drop it
+    if (!m.aspect) {
+      m.aspect = (img.naturalWidth / first.frames) / img.naturalHeight;
+    }
+    cb();
+  };
+  img.onerror = function () {
+    debug("Model failed to load: " + url);
+  };
+  img.src = url;
+}
+
+// download sheets 2..n; attaching each one to the page is queued as a job
+function startRest(m, done) {
+  if (m.allLoaded) { if (done) done(); return; }
+  m.doneCbs = m.doneCbs || [];
+  if (done) m.doneCbs.push(done);
+  if (m.restStarted) return;
+  m.restStarted = true;
+
+  var ahead = Math.max(1, Config.preloadAhead || 3);
+  m.imgs = [m.firstImg]; // keep references so decoded sheets stay in memory
+  var total = m.parts.length - 1; // sheet 0 is already loaded
+  var nextIdx = 1, inFlight = 0, finished = 0;
+
+  function complete() {
+    m.allLoaded = true;
+    var cbs = m.doneCbs;
+    m.doneCbs = [];
+    for (var c = 0; c < cbs.length; c++) cbs[c]();
+  }
+  if (total <= 0) { complete(); return; }
+
+  function pump() {
+    while (inFlight < ahead && nextIdx < m.parts.length) request(nextIdx++);
+  }
+  function finish() {
+    inFlight--;
+    finished++;
+    if (finished >= total) { complete(); } else { pump(); }
+  }
+  function request(idx) {
+    inFlight++;
+    var p = m.parts[idx];
+    var url = "assets/gifs/" + p.file;
+    var img = new Image();
+    var settled = false;
+    function settle(ok) {
+      if (settled) return;
+      settled = true;
+      if (ok) {
+        queueJob(m, function () {
+          if (!m.$layer) buildModel(m);
+          m.$parts[idx].css("background-image", 'url("' + url + '")');
+          m.ready[idx] = true;
+        });
+      }
+      finish();
+    }
+    img.onload = function () {
+      if (img.decode) {
+        img.decode().then(function () { settle(true); }, function () { settle(true); });
+      } else {
+        settle(true);
+      }
+    };
+    img.onerror = function () {
+      debug("Model part failed to load: " + p.file);
+      settle(false); // skip the broken sheet and keep going
+    };
+    img.src = url;
+    m.imgs.push(img);
+  }
+  pump();
+}
+
+// ---------- choosing and starting models ----------
+function prepareNext() {
+  nextReady = false;
+  nextModel = pickModel();
+  var m = Config.models[nextModel];
+
+  if (m.$layer) { // already built and kept warm
+    nextReady = true;
+    if (waitingForNext) {
+      waitingForNext = false;
+      startNext();
+    }
+    return;
+  }
+
+  downloadFirst(m, function () {
+    nextReady = true;
+    // building is heavy, so it waits for a quiet window (startNext builds it itself if needed)
+    queueJob(m, function () { if (!m.$layer) buildModel(m); });
+    // download the rest only once the model on screen has everything it needs
+    var cur = currentModelObj();
+    if (!cur || cur.allLoaded) startRest(m);
+    if (waitingForNext) {
+      waitingForNext = false;
+      startNext();
+    }
+  });
+}
+
+function requestNext() {
+  if (nextRequested) return;
+  nextRequested = true;
+  prepareNext();
+}
+
+function warmNext() {
+  var n = Config.models[nextModel];
+  if (n && n.firstImg) startRest(n);
+}
+
+function startNext() {
+  var index = nextModel;
+  var m = Config.models[index];
+  if (!m.$layer) buildModel(m); // fallback if no quiet window came before this
+
+  var D = m.t.total;
+  var loops = Config.modelLoops === undefined ? 4 : Config.modelLoops;
+  var total, fadeTime, outDelay;
+  if (loops <= 0) {
+    total = D;
+  } else {
+    loops = Math.max(2, loops);
+    total = loops * D;
+  }
+  fadeTime = Config.fadeTime !== undefined ? Config.fadeTime : (loops <= 0 ? D / 2 : D);
+  fadeTime = Math.min(fadeTime, total / 2);
+  outDelay = total - fadeTime;
+
+  nextReady = false;
+  waitingForNext = false;
+  nextRequested = false;
+
+  var $layer = m.$layer;
+
+  // restart the fade, and start the frame player on the same tick
+  $layer.css("animation", "none");
+  $layer[0].offsetWidth; // force a reflow so the fade restarts
+  $layer.css(
+    "animation",
+    "fadein " + fadeTime + "s linear forwards, " +
+    "fadeout " + fadeTime + "s linear " + outDelay + "s forwards"
+  );
+  startPlayback(m);
+
+  currentModel = index;
+
+  // quiet window: after the fade-in ends, until just before the fade-out starts
+  var margin = jobGap() + 150;
+  var openAt = fadeTime * 1000 + margin;
+  var closeAt = outDelay * 1000 - margin;
+  clearTimeout(quietOnTimer);
+  clearTimeout(quietOffTimer);
+  quiet = false;
+  if (closeAt - openAt > 400) { // only if the window is long enough to be useful
+    quietOnTimer = setTimeout(function () { quiet = true; runJobs(); }, openAt);
+    quietOffTimer = setTimeout(function () { quiet = false; }, closeAt);
+  }
+
+  function onEnd(e) {
+    if (e.target !== this || e.originalEvent.animationName !== "fadeout") return;
+    $layer.off("animationend webkitAnimationEnd", onEnd);
+    // back to the faint idle state, but still in the page with its textures
+    $layer.css("animation", "none");
+    stopPlayback();
+    quiet = true; // nothing is visible right now
+    if (nextReady) {
+      startNext();
+    } else {
+      waitingForNext = true;
+      runJobs();
+    }
+  }
+  $layer.on("animationend webkitAnimationEnd", onEnd);
+
+  // line up the next model after one rotation (or at once if there are no loops),
+  // or sooner if this model finishes downloading first
+  setTimeout(requestNext, loops <= 0 ? 0 : D * 1000);
+  startRest(m, function () {
+    requestNext();
+    warmNext();
+  });
+}
+
+/**
+ * Initial function
+ */
+$(document).ready(function () {
+  if (Config.models && Config.models.length > 0) {
+    normalizeModels();
+    prepareNext(); // starts the first model as soon as its first sheet has downloaded
+  }
+
+  if (Config.tips && Config.tips.length > 0) {
+    var pick = Config.tips[Math.floor(Math.random() * Config.tips.length)];
+    $("#falloutbox").text(pick);
+    $("#falloutbox").show();
+    setInterval(function () {
+      pick = Config.tips[Math.floor(Math.random() * Config.tips.length)];
+      $("#falloutbox").text(pick);
+    }, 15000);
+  }
+
+  // if it isn't loaded by gmod load manually
+  setTimeout(function () {
+    if (!isGmod) {
+      debug("No Garry's mod testing..");
+      isTest = true;
+      loadAll();
+
+      GameDetails(
+        "Servername",
+        "Serverurl",
+        "Mapname",
+        "Maxplayers",
+        "SteamID",
+        "Gamemode"
+      );
+
+      var totalTestFiles = 100;
+      SetFilesTotal(totalTestFiles);
+
+      var needed = totalTestFiles;
+      setInterval(function () {
+        if (needed > 0) {
+          needed = needed - 1;
+          SetFilesNeeded(needed);
+          DownloadingFile("Filename " + needed);
+        }
+      }, 500);
+
+      SetStatusChanged("Testing..");
+    }
+  }, 1000);
+});
