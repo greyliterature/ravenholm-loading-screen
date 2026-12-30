@@ -587,6 +587,6 @@ Config.frameTime = 0.059
 Config.modelLoops = 0
 Config.fadeTime = 0.2
 
-Config.preloadAhead = 1;
+Config.preloadAhead = 6;
 
 Config.jobGap = 100; // ms pause between heavy jobs (higher = gentler, slower to finish)
